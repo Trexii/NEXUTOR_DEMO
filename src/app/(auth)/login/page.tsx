@@ -3,13 +3,15 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
+import Image from 'next/image'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card'
-import { Sparkles, Mail, Lock, ArrowRight, Loader2 } from 'lucide-react'
+import { Sparkles, Mail, Lock, ArrowRight, Loader2, Brain } from 'lucide-react'
 import { auth } from '@/lib/firebase'
 import { signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup } from 'firebase/auth'
+import { checkUserOnboardingStatus } from '@/lib/db'
 
 export default function LoginPage() {
   const [isLoading, setIsLoading] = useState(false)
@@ -26,7 +28,18 @@ export default function LoginPage() {
       const provider = new GoogleAuthProvider()
       provider.setCustomParameters({ prompt: 'select_account' })
       await signInWithPopup(auth, provider)
-      router.push('/dashboard')
+      // Check if user has completed onboarding
+      const user = auth.currentUser
+      if (user) {
+        const isOnboarded = await checkUserOnboardingStatus(user.uid)
+        if (isOnboarded) {
+          router.push('/dashboard')
+        } else {
+          router.push('/getting-started')
+        }
+      } else {
+        router.push('/getting-started')
+      }
     } catch (err: unknown) {
       const firebaseError = err as { code?: string; message?: string }
       if (firebaseError.code === 'auth/popup-closed-by-user') {
@@ -46,8 +59,14 @@ export default function LoginPage() {
     setIsLoading(true)
     setError('')
     try {
-      await signInWithEmailAndPassword(auth, email, password)
-      router.push('/dashboard')
+      const userCredential = await signInWithEmailAndPassword(auth, email, password)
+      // Check if user has completed onboarding
+      const isOnboarded = await checkUserOnboardingStatus(userCredential.user.uid)
+      if (isOnboarded) {
+        router.push('/dashboard')
+      } else {
+        router.push('/getting-started')
+      }
     } catch (err: unknown) {
       const firebaseError = err as { code?: string; message?: string }
       if (firebaseError.code === 'auth/user-not-found' || firebaseError.code === 'auth/wrong-password' || firebaseError.code === 'auth/invalid-credential') {
@@ -63,96 +82,108 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6 relative overflow-hidden">
-      <div className="absolute top-0 left-0 w-full h-full -z-10 opacity-30">
-        <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-blue-100 rounded-full blur-[120px]" />
-        <div className="absolute bottom-[10%] right-[-5%] w-[30%] h-[30%] bg-indigo-50 rounded-full blur-[100px]" />
-      </div>
+    <div className="min-h-screen bg-slate-950 flex items-center justify-center p-6 relative overflow-hidden">
+      {/* Dynamic Background */}
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-blue-900/40 via-slate-950 to-slate-950" />
+      <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px]" />
 
-      <div className="w-full max-w-md space-y-8 relative">
+      {/* Animated Orbs */}
+      <div className="absolute top-[-10%] left-[-10%] w-[500px] h-[500px] bg-blue-600/20 rounded-full blur-[120px] animate-pulse" />
+      <div className="absolute bottom-[10%] right-[-5%] w-[400px] h-[400px] bg-indigo-600/20 rounded-full blur-[100px] animate-pulse" />
+
+      <div className="w-full max-w-md space-y-8 relative z-10">
         <div className="text-center">
-          <Link href="/" className="inline-flex items-center gap-2 text-2xl font-bold tracking-tight mb-8">
-            <div className="bg-blue-600 p-1.5 rounded-lg shadow-sm shadow-blue-200">
-              <Sparkles className="h-5 w-5 text-white" />
+          <Link href="/" className="inline-flex items-center gap-3 mb-8 hover:opacity-90 transition-opacity">
+            <div className="relative w-12 h-12">
+              <Image
+                src="/logo/Nexutor_icon.png"
+                alt="Nexutor Logo"
+                fill
+                className="object-contain drop-shadow-[0_0_15px_rgba(59,130,246,0.5)]"
+              />
             </div>
-            <span className="text-slate-900">Nexutor<span className="text-blue-600">ai</span></span>
+            <div className="text-4xl font-bold tracking-tight">
+              <span className="text-white">Nexutor</span>
+              <span className="text-blue-500">Ai</span>
+            </div>
           </Link>
-          <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">Welcome back</h1>
-          <p className="text-slate-500 mt-2">Enter your details to access your career dashboard</p>
+          <h1 className="text-3xl font-bold text-white tracking-tight">Welcome back</h1>
+          <p className="text-slate-400 mt-2">Enter your details to access your dashboard</p>
         </div>
 
-        <Card className="border-slate-100 shadow-xl shadow-slate-200/50 rounded-3xl overflow-hidden bg-white/80 backdrop-blur-sm">
+        <Card className="border-white/10 bg-white/5 backdrop-blur-xl shadow-2xl shadow-black/20 rounded-3xl overflow-hidden">
           <CardHeader className="space-y-1 pb-6">
             <div className="flex flex-col gap-4 mt-2">
-              <Button 
+              <Button
                 type="button"
-                variant="outline" 
+                variant="outline"
                 onClick={handleGoogleSignIn}
                 disabled={isGoogleLoading || isLoading}
-                className="w-full h-12 rounded-xl border-slate-200 hover:bg-slate-50 gap-3 font-medium text-slate-700"
+                className="w-full h-12 rounded-xl border-white/10 bg-white/5 hover:bg-white/10 text-white gap-3 font-medium transition-all"
               >
                 <svg className="h-5 w-5" viewBox="0 0 24 24">
-                  <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-                  <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-                  <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
-                  <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                  <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
+                  <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
+                  <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" />
+                  <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" />
                 </svg>
                 {isGoogleLoading ? 'Connecting...' : 'Continue with Google'}
               </Button>
             </div>
             <div className="relative mt-4">
               <div className="absolute inset-0 flex items-center">
-                <span className="w-full border-t border-slate-100" />
+                <span className="w-full border-t border-white/10" />
               </div>
               <div className="relative flex justify-center text-xs uppercase">
-                <span className="bg-white px-2 text-slate-400 font-medium tracking-wider">Or continue with email</span>
+                <span className="bg-slate-950/50 px-2 text-slate-500 font-medium tracking-wider backdrop-blur-sm rounded">Or continue with email</span>
               </div>
             </div>
           </CardHeader>
           <form onSubmit={handleSubmit}>
             <CardContent className="space-y-4">
               {error && (
-                <div className="p-3 rounded-xl bg-red-50 border border-red-100 text-red-600 text-sm font-medium">
+                <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-sm font-medium flex items-center gap-2">
+                  <div className="w-1.5 h-1.5 rounded-full bg-red-500" />
                   {error}
                 </div>
               )}
               <div className="space-y-2">
-                <Label htmlFor="email" className="text-slate-700 font-medium ml-1">Email</Label>
-                <div className="relative">
-                  <Mail className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
-                  <Input 
-                    id="email" 
-                    placeholder="name@example.com" 
+                <Label htmlFor="email" className="text-slate-300 font-medium ml-1">Email</Label>
+                <div className="relative group">
+                  <Mail className="absolute left-3 top-3.5 h-4 w-4 text-slate-500 group-focus-within:text-blue-500 transition-colors" />
+                  <Input
+                    id="email"
+                    placeholder="name@example.com"
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="pl-10 h-12 rounded-xl border-slate-200 focus:ring-blue-100 focus:border-blue-300 transition-all bg-white" 
-                    required 
+                    className="pl-10 h-12 rounded-xl bg-white/5 border-white/10 text-white placeholder:text-slate-500 focus:bg-white/10 focus:border-blue-500/50 focus:ring-blue-500/20 transition-all"
+                    required
                   />
                 </div>
               </div>
               <div className="space-y-2">
                 <div className="flex items-center justify-between ml-1">
-                  <Label htmlFor="password" className="text-slate-700 font-medium">Password</Label>
-                  <Link href="/forgot-password" className="text-xs font-semibold text-blue-600 hover:text-blue-700">Forgot password?</Link>
+                  <Label htmlFor="password" className="text-slate-300 font-medium">Password</Label>
+                  <Link href="/forgot-password" className="text-xs font-semibold text-blue-400 hover:text-blue-300 transition-colors">Forgot password?</Link>
                 </div>
-                <div className="relative">
-                  <Lock className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
-                  <Input 
-                    id="password" 
+                <div className="relative group">
+                  <Lock className="absolute left-3 top-3.5 h-4 w-4 text-slate-500 group-focus-within:text-blue-500 transition-colors" />
+                  <Input
+                    id="password"
                     type="password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="pl-10 h-12 rounded-xl border-slate-200 focus:ring-blue-100 focus:border-blue-300 transition-all bg-white" 
-                    required 
+                    className="pl-10 h-12 rounded-xl bg-white/5 border-white/10 text-white placeholder:text-slate-500 focus:bg-white/10 focus:border-blue-500/50 focus:ring-blue-500/20 transition-all"
+                    required
                   />
                 </div>
               </div>
             </CardContent>
             <CardFooter className="flex flex-col gap-4 pt-2 pb-8">
-              <Button 
-                type="submit" 
-                className="w-full h-12 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold shadow-lg shadow-blue-100 transition-all active:scale-[0.98]"
+              <Button
+                type="submit"
+                className="w-full h-12 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold shadow-lg shadow-blue-900/20 transition-all active:scale-[0.98]"
                 disabled={isLoading || isGoogleLoading}
               >
                 {isLoading ? (
@@ -167,16 +198,16 @@ export default function LoginPage() {
                   </>
                 )}
               </Button>
-              <p className="text-sm text-center text-slate-500 font-medium">
+              <p className="text-sm text-center text-slate-400 font-medium">
                 Don&apos;t have an account?{' '}
-                <Link href="/signup" className="text-blue-600 hover:text-blue-700 font-bold">Sign up</Link>
+                <Link href="/signup" className="text-blue-400 hover:text-blue-300 font-bold transition-colors">Sign up</Link>
               </p>
             </CardFooter>
           </form>
         </Card>
 
-        <p className="text-center text-xs text-slate-400 font-medium px-8">
-          By clicking continue, you agree to our <Link href="/terms" className="underline underline-offset-4 hover:text-slate-600">Terms of Service</Link> and <Link href="/privacy" className="underline underline-offset-4 hover:text-slate-600">Privacy Policy</Link>.
+        <p className="text-center text-xs text-slate-500 font-medium px-8">
+          By clicking continue, you agree to our <Link href="/terms" className="underline underline-offset-4 hover:text-slate-400 transition-colors">Terms of Service</Link> and <Link href="/privacy" className="underline underline-offset-4 hover:text-slate-400 transition-colors">Privacy Policy</Link>.
         </p>
       </div>
     </div>

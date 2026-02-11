@@ -1,0 +1,566 @@
+{% extends "base_with_nav.html" %}
+
+{% block title %}Scholarships - Career Coach{% endblock %}
+
+{% block extra_css %}
+<style>
+    .scholarships-container {
+        padding: 30px;
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    .page-header {
+        margin-bottom: 30px;
+    }
+
+    .page-header h1 {
+        font-size: 2rem;
+        color: #333;
+        margin-bottom: 10px;
+    }
+
+    .page-header p {
+        color: #666;
+        font-size: 1.1rem;
+    }
+
+    .scholarship-filters {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        margin-bottom: 30px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .filter-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+        margin-bottom: 15px;
+    }
+
+    .filter-group {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .filter-group label {
+        font-size: 0.85rem;
+        color: #666;
+        margin-bottom: 5px;
+        font-weight: 500;
+    }
+
+    .filter-group select,
+    .filter-group input {
+        padding: 10px;
+        border: 2px solid #e0e0e0;
+        border-radius: 5px;
+        font-size: 0.9rem;
+        outline: none;
+    }
+
+    .filter-group select:focus,
+    .filter-group input:focus {
+        border-color: #667eea;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 10px;
+        margin-top: 15px;
+    }
+
+    .btn {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 0.9rem;
+        font-weight: 500;
+        transition: all 0.3s;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+
+    .btn-primary:hover {
+        opacity: 0.9;
+    }
+
+    .btn-secondary {
+        background: #f3f4f6;
+        color: #333;
+    }
+
+    .btn-secondary:hover {
+        background: #e5e7eb;
+    }
+
+    .btn-ai {
+        background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        color: white;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .scholarships-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+        gap: 20px;
+    }
+
+    .scholarship-card {
+        background: white;
+        border-radius: 10px;
+        padding: 20px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        transition: transform 0.3s, box-shadow 0.3s;
+        cursor: pointer;
+    }
+
+    .scholarship-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+    }
+
+    .scholarship-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: start;
+        margin-bottom: 15px;
+    }
+
+    .scholarship-title {
+        flex: 1;
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 5px;
+    }
+
+    .scholarship-category {
+        background: #667eea;
+        color: white;
+        padding: 4px 10px;
+        border-radius: 15px;
+        font-size: 0.75rem;
+        font-weight: 500;
+    }
+
+    .scholarship-amount {
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: #11998e;
+        margin-bottom: 10px;
+    }
+
+    .scholarship-details {
+        margin-bottom: 15px;
+    }
+
+    .detail-item {
+        display: flex;
+        align-items: center;
+        margin-bottom: 8px;
+        font-size: 0.9rem;
+        color: #666;
+    }
+
+    .detail-icon {
+        margin-right: 8px;
+        width: 20px;
+    }
+
+    .scholarship-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 15px;
+    }
+
+    .tag {
+        background: #f3f4f6;
+        padding: 4px 10px;
+        border-radius: 12px;
+        font-size: 0.75rem;
+        color: #666;
+    }
+
+    .scholarship-actions {
+        display: flex;
+        gap: 10px;
+    }
+
+    .btn-details {
+        flex: 1;
+        padding: 8px;
+        background: #667eea;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 0.85rem;
+        transition: background 0.3s;
+    }
+
+    .btn-details:hover {
+        background: #5568d3;
+    }
+
+    .no-scholarships {
+        text-align: center;
+        padding: 60px 20px;
+        color: #999;
+    }
+
+    .no-scholarships-icon {
+        font-size: 4rem;
+        margin-bottom: 20px;
+    }
+
+    /* Modal */
+    .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 1000;
+        padding: 20px;
+        overflow-y: auto;
+    }
+
+    .modal.show {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .modal-content {
+        background: white;
+        border-radius: 15px;
+        padding: 30px;
+        max-width: 600px;
+        width: 100%;
+        max-height: 80vh;
+        overflow-y: auto;
+    }
+
+    .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: start;
+        margin-bottom: 20px;
+    }
+
+    .modal-title {
+        font-size: 1.3rem;
+        font-weight: 600;
+        color: #333;
+    }
+
+    .close-modal {
+        background: none;
+        border: none;
+        font-size: 1.5rem;
+        cursor: pointer;
+        color: #999;
+    }
+
+    .modal-section {
+        margin-bottom: 20px;
+    }
+
+    .modal-section h3 {
+        font-size: 1rem;
+        color: #667eea;
+        margin-bottom: 10px;
+    }
+
+    .modal-section ul {
+        list-style-position: inside;
+        color: #666;
+        line-height: 1.8;
+    }
+
+    @media (max-width: 768px) {
+        .scholarships-container {
+            padding: 20px;
+        }
+
+        .scholarships-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .filter-row {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="scholarships-container">
+    <div class="page-header">
+        <h1>💰 Scholarship Search</h1>
+        <p>Find scholarships you're eligible for</p>
+    </div>
+
+    <!-- Filters -->
+    <div class="scholarship-filters">
+        <div class="filter-row">
+            <div class="filter-group">
+                <label>Category</label>
+                <select id="categoryFilter">
+                    <option value="">All Categories</option>
+                    <option value="ST">Scheduled Tribe (ST)</option>
+                    <option value="SC">Scheduled Caste (SC)</option>
+                    <option value="OBC">Other Backward Class (OBC)</option>
+                    <option value="PwD">Person with Disability (PwD)</option>
+                    <option value="General">General</option>
+                    <option value="BPL">Below Poverty Line</option>
+                    <option value="EBC">Economically Backward Class</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label>Level</label>
+                <select id="levelFilter">
+                    <option value="">All Levels</option>
+                    <option value="Pre-Matric">Pre-Matric (5-10)</option>
+                    <option value="Post-Matric">Post-Matric (11+)</option>
+                    <option value="SSC/HSSC">SSC/HSSC</option>
+                    <option value="Vocational">Vocational</option>
+                    <option value="Higher Education">Higher Education</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label>Annual Family Income</label>
+                <input type="number" id="incomeFilter" placeholder="₹ 0" />
+            </div>
+
+            <div class="filter-group">
+                <label>Class/Standard</label>
+                <input type="text" id="classFilter" placeholder="e.g., 10th, 12th" />
+            </div>
+        </div>
+
+        <div class="action-buttons">
+            <button class="btn btn-primary" onclick="applyFilters()">🔍 Search Scholarships</button>
+            <button class="btn btn-secondary" onclick="resetFilters()">↺ Reset</button>
+            <button class="btn btn-ai" onclick="openAICounselor()">
+                <span>🤖</span>
+                <span>Get AI Help</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Scholarships Grid -->
+    <div class="scholarships-grid" id="scholarshipsGrid">
+        <!-- Loaded via JavaScript -->
+    </div>
+
+    <!-- No Results -->
+    <div class="no-scholarships" id="noScholarships" style="display: none;">
+        <div class="no-scholarships-icon">🔍</div>
+        <h3>No scholarships found</h3>
+        <p>Try adjusting your filters or use AI counselor for personalized recommendations</p>
+    </div>
+</div>
+
+<!-- Scholarship Details Modal -->
+<div class="modal" id="scholarshipModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2 class="modal-title" id="modalTitle"></h2>
+            <button class="close-modal" onclick="closeModal()">×</button>
+        </div>
+        <div id="modalBody"></div>
+    </div>
+</div>
+
+<script>
+    let allScholarships = [];
+
+    // Load scholarships on page load
+    document.addEventListener('DOMContentLoaded', () => {
+        loadScholarships();
+    });
+
+    async function loadScholarships() {
+        try {
+            const response = await fetch('/api/scholarships');
+            const data = await response.json();
+
+            if (data.success) {
+                allScholarships = data.scholarships;
+                displayScholarships(allScholarships);
+            }
+        } catch (error) {
+            console.error('Error loading scholarships:', error);
+        }
+    }
+
+    function displayScholarships(scholarships) {
+        const grid = document.getElementById('scholarshipsGrid');
+        const noResults = document.getElementById('noScholarships');
+
+        if (scholarships.length === 0) {
+            grid.style.display = 'none';
+            noResults.style.display = 'block';
+            return;
+        }
+
+        grid.style.display = 'grid';
+        noResults.style.display = 'none';
+
+        grid.innerHTML = scholarships.map(sch => `
+        <div class="scholarship-card" onclick="showDetails('${sch.id}')">
+            <div class="scholarship-header">
+                <div class="scholarship-title">${sch.name}</div>
+                <div class="scholarship-category">${sch.category.join(', ')}</div>
+            </div>
+            
+            <div class="scholarship-amount">
+                ${formatAmount(sch.assistance)}
+            </div>
+            
+            <div class="scholarship-details">
+                <div class="detail-item">
+                    <span class="detail-icon">🎓</span>
+                    <span>${sch.level} | ${sch.class_range}</span>
+                </div>
+                ${sch.income_limit ? `
+                <div class="detail-item">
+                    <span class="detail-icon">💵</span>
+                    <span>Income ≤ ₹${(sch.income_limit / 100000).toFixed(1)}L</span>
+                </div>
+                ` : ''}
+                <div class="detail-item">
+                    <span class="detail-icon">📍</span>
+                    <span>${sch.state}</span>
+                </div>
+            </div>
+            
+            <div class="scholarship-actions">
+                <button class="btn-details">View Details →</button>
+            </div>
+        </div>
+    `).join('');
+    }
+
+    function formatAmount(assistance) {
+        if (typeof assistance === 'object') {
+            const values = Object.values(assistance).filter(v => typeof v === 'number');
+            if (values.length > 0) {
+                const max = Math.max(...values);
+                return `Up to ₹${max.toLocaleString('en-IN')}`;
+            }
+        }
+        return 'Varies';
+    }
+
+    function applyFilters() {
+        const category = document.getElementById('categoryFilter').value;
+        const level = document.getElementById('levelFilter').value;
+        const income = parseInt(document.getElementById('incomeFilter').value) || Infinity;
+        const classFilter = document.getElementById('classFilter').value.toLowerCase();
+
+        let filtered = allScholarships.filter(sch => {
+            // Category filter
+            if (category && !sch.category.includes(category)) return false;
+
+            // Level filter
+            if (level && sch.level !== level) return false;
+
+            // Income filter
+            if (sch.income_limit && income > sch.income_limit) return false;
+
+            // Class filter
+            if (classFilter && !sch.class_range.toLowerCase().includes(classFilter)) return false;
+
+            return true;
+        });
+
+        displayScholarships(filtered);
+    }
+
+    function resetFilters() {
+        document.getElementById('categoryFilter').value = '';
+        document.getElementById('levelFilter').value = '';
+        document.getElementById('incomeFilter').value = '';
+        document.getElementById('classFilter').value = '';
+        displayScholarships(allScholarships);
+    }
+
+    function showDetails(scholarshipId) {
+        const scholarship = allScholarships.find(s => s.id === scholarshipId);
+        if (!scholarship) return;
+
+        document.getElementById('modalTitle').textContent = scholarship.name;
+
+        const modalBody = document.getElementById('modalBody');
+        modalBody.innerHTML = `
+        <div class="modal-section">
+            <h3>💡 Objective</h3>
+            <p>${scholarship.objective}</p>
+        </div>
+        
+        <div class="modal-section">
+            <h3>💰 Financial Assistance</h3>
+            ${formatAssistanceDetails(scholarship.assistance)}
+        </div>
+        
+        <div class="modal-section">
+            <h3>✅ Eligibility</h3>
+            <ul>
+                ${scholarship.eligibility.map(e => `<li>${e}</li>`).join('')}
+            </ul>
+        </div>
+        
+        <div class="modal-section">
+            <h3>📄 Required Documents</h3>
+            <ul>
+                ${scholarship.documents.map(d => `<li>${d}</li>`).join('')}
+            </ul>
+        </div>
+        
+        <div class="modal-section">
+            <button class="btn btn-primary" style="width: 100%;" onclick="openAICounselor('${scholarshipId}')">
+                Get AI Help with Application →
+            </button>
+        </div>
+    `;
+
+        document.getElementById('scholarshipModal').classList.add('show');
+    }
+
+    function formatAssistanceDetails(assistance) {
+        if (typeof assistance === 'object') {
+            return '<ul>' + Object.entries(assistance).map(([key, value]) => {
+                if (typeof value === 'number') {
+                    return `<li><strong>${key.replace(/_/g, ' ')}:</strong> ₹${value.toLocaleString('en-IN')}</li>`;
+                }
+                return `<li><strong>${key.replace(/_/g, ' ')}:</strong> ${value}</li>`;
+            }).join('') + '</ul>';
+        }
+        return `<p>${assistance}</p>`;
+    }
+
+    function closeModal() {
+        document.getElementById('scholarshipModal').classList.remove('show');
+    }
+
+    function openAICounselor(scholarshipId = null) {
+        window.location.href = '/scholarship-chat' + (scholarshipId ? `?id=${scholarshipId}` : '');
+    }
+</script>
+{% endblock %}

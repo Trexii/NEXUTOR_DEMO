@@ -2,10 +2,17 @@ export interface Module {
   id: string
   title: string
   description: string
-  duration: string
+  duration: string // e.g. "45m"
+  estimatedTime?: number // numeric minutes for calculations
   icon: string
   category: string
+  difficulty?: 'Beginner' | 'Intermediate' | 'Advanced'
   isPremium?: boolean
+  xpReward?: number
+  tags?: string[]
+  // User specific
+  status?: 'not-started' | 'in-progress' | 'completed'
+  progress?: number // 0-100
 }
 
 export interface ChatSession {

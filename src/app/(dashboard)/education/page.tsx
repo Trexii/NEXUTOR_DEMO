@@ -92,6 +92,7 @@ export default function EducationPage() {
         <ChatInterface
           title={`Help with ${selectedItem.title}`}
           subtitle="AI Assistant for Applications"
+          mode="scholarship"
         />
       </div>
     )

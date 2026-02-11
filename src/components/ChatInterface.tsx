@@ -5,11 +5,12 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/componen
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
-import { 
-  Send, 
-  Paperclip, 
-  Mic, 
-  MoreVertical, 
+import {
+  Send,
+  Paperclip,
+  Mic,
+  MoreVertical,
+  Power,
   Sparkles,
   ChevronLeft,
   Bookmark,
@@ -18,24 +19,23 @@ import {
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
-interface Message {
-  id: string
-  text: string
-  sender: 'user' | 'ai'
-  timestamp: Date
+import { useChat, ChatMode } from '@/hooks/useChat'
+
+interface Packet {
+  title?: string
+  subtitle?: string
+  mode?: ChatMode
+  moduleId?: string
 }
 
-export default function ChatInterface({ title = "AI Career Counselor", subtitle = "Ask me anything about your career path" }) {
-  const [messages, setMessages] = useState<Message[]>([
-    {
-      id: '1',
-      text: "Hello Aryan! I've been reviewing your profile. You have a strong foundation in Engineering and UI Design. How can I help you today?",
-      sender: 'ai',
-      timestamp: new Date()
-    }
-  ])
+export default function ChatInterface({ title = "AI Career Counselor", subtitle = "Ask me anything about your career path", mode = 'general', moduleId }: Packet) {
+  const { messages, sendMessage, isLoading, startSession, completeSession } = useChat({ mode, moduleId })
   const [input, setInput] = useState('')
   const scrollRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    startSession()
+  }, [startSession])
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -43,29 +43,11 @@ export default function ChatInterface({ title = "AI Career Counselor", subtitle 
     }
   }, [messages])
 
-  const handleSend = () => {
-    if (!input.trim()) return
-
-    const userMsg: Message = {
-      id: Date.now().toString(),
-      text: input,
-      sender: 'user',
-      timestamp: new Date()
-    }
-
-    setMessages(prev => [...prev, userMsg])
-    setInput('')
-
-    // Simulate AI response
-    setTimeout(() => {
-      const aiMsg: Message = {
-        id: (Date.now() + 1).toString(),
-        text: "That's an interesting question. Based on your skills in Python and UX, I'd recommend looking into Creative Technologist roles. Would you like to know more about the typical responsibilities in that role?",
-        sender: 'ai',
-        timestamp: new Date()
-      }
-      setMessages(prev => [...prev, aiMsg])
-    }, 1500)
+  const handleSend = async () => {
+    if (!input.trim() || isLoading) return
+    const text = input
+    setInput('') // Clear immediately for better UX
+    await sendMessage(text)
   }
 
   return (
@@ -88,19 +70,25 @@ export default function ChatInterface({ title = "AI Career Counselor", subtitle 
           <Button variant="ghost" size="icon" className="rounded-xl text-slate-400 hover:text-blue-600 hover:bg-blue-50">
             <Bookmark className="h-5 w-5" />
           </Button>
-          <Button variant="ghost" size="icon" className="rounded-xl text-slate-400 hover:text-blue-600 hover:bg-blue-50">
-            <MoreVertical className="h-5 w-5" />
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={completeSession}
+            title="End Session"
+            className="rounded-xl text-slate-400 hover:text-red-600 hover:bg-red-50"
+          >
+            <Power className="h-5 w-5" />
           </Button>
         </div>
       </header>
 
       {/* Messages Area */}
-      <div 
+      <div
         ref={scrollRef}
         className="flex-1 overflow-y-auto p-6 space-y-6 bg-slate-50/20"
       >
         {messages.map((msg) => (
-          <div 
+          <div
             key={msg.id}
             className={cn(
               "flex items-end gap-3 max-w-[85%]",
@@ -117,8 +105,8 @@ export default function ChatInterface({ title = "AI Career Counselor", subtitle 
             </Avatar>
             <div className={cn(
               "p-4 rounded-2xl text-sm leading-relaxed shadow-sm transition-all",
-              msg.sender === 'user' 
-                ? "bg-blue-600 text-white rounded-br-none" 
+              msg.sender === 'user'
+                ? "bg-blue-600 text-white rounded-br-none"
                 : "bg-white border border-slate-100 text-slate-700 rounded-bl-none"
             )}>
               {msg.text}
@@ -157,11 +145,15 @@ export default function ChatInterface({ title = "AI Career Counselor", subtitle 
               <Mic className="h-5 w-5" />
             </Button>
           </div>
-          <Button 
+          <Button
             onClick={handleSend}
-            className="h-14 w-14 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white shadow-lg shadow-blue-100 transition-transform active:scale-95 shrink-0"
+            disabled={isLoading}
+            className={cn(
+              "h-14 w-14 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white shadow-lg shadow-blue-100 transition-transform active:scale-95 shrink-0",
+              isLoading && "opacity-50 cursor-not-allowed"
+            )}
           >
-            <Send className="h-6 w-6" />
+            {isLoading ? <div className="animate-spin h-6 w-6 border-2 border-white/30 border-t-white rounded-full" /> : <Send className="h-6 w-6" />}
           </Button>
         </div>
         <p className="text-center text-[10px] text-slate-400 mt-4 font-medium uppercase tracking-widest flex items-center justify-center gap-1.5">

@@ -2,22 +2,24 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
+import Image from 'next/image'
 import { usePathname, useRouter } from 'next/navigation'
-import { 
-  LayoutDashboard, 
-  UserCircle, 
-  BookOpen, 
-  GraduationCap, 
-  Briefcase, 
-  MessageSquare, 
-  Bookmark, 
-  Settings, 
+import {
+  LayoutDashboard,
+  UserCircle,
+  BookOpen,
+  GraduationCap,
+  Briefcase,
+  MessageSquare,
+  Bookmark,
+  Settings,
   HelpCircle,
   ChevronLeft,
   ChevronRight,
   LogOut,
   Sparkles,
-  Search
+  Search,
+  Brain
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
@@ -49,26 +51,36 @@ export default function Sidebar() {
   }
 
   return (
-    <aside 
+    <aside
       className={cn(
         "h-screen bg-white border-r border-slate-100 transition-all duration-300 z-50 flex flex-col sticky top-0",
         isCollapsed ? "w-20" : "w-64"
       )}
     >
       {/* Logo Section */}
-      <div className="p-6 flex items-center gap-3 overflow-hidden">
-        <div className="bg-blue-600 p-1.5 rounded-lg shrink-0">
-          <Sparkles className="h-5 w-5 text-white" />
+      {/* Logo Section */}
+      <div className={cn(
+        "flex items-center gap-3 p-6 overflow-hidden transition-all duration-300",
+        isCollapsed ? "justify-center px-4" : "justify-start"
+      )}>
+        <div className="relative w-8 h-8 shrink-0">
+          <Image
+            src="/logo/Nexutor_icon.png"
+            alt="Nexutor Logo"
+            fill
+            className="object-contain"
+          />
         </div>
         {!isCollapsed && (
-          <span className="font-bold text-xl tracking-tight text-slate-900 whitespace-nowrap">
-            Nexutor<span className="text-blue-600">ai</span>
-          </span>
+          <div className="text-xl font-bold truncate">
+            <span className="text-slate-900">Nexutor</span>
+            <span className="text-blue-600">Ai</span>
+          </div>
         )}
       </div>
 
       {/* Toggle Button */}
-      <button 
+      <button
         onClick={() => setIsCollapsed(!isCollapsed)}
         className="absolute -right-3 top-20 bg-white border border-slate-100 rounded-full p-1 shadow-sm hover:bg-slate-50 transition-colors"
       >
@@ -87,8 +99,8 @@ export default function Sidebar() {
             <Link key={item.href} href={item.href}>
               <div className={cn(
                 "flex items-center gap-4 px-3 py-3 rounded-xl transition-all group",
-                isActive 
-                  ? "bg-blue-50 text-blue-600 shadow-sm shadow-blue-50" 
+                isActive
+                  ? "bg-blue-50 text-blue-600 shadow-sm shadow-blue-50"
                   : "text-slate-500 hover:bg-slate-50 hover:text-slate-900"
               )}>
                 <item.icon className={cn(
@@ -124,20 +136,20 @@ export default function Sidebar() {
             {!isCollapsed && <span className="font-medium text-sm">Settings</span>}
           </div>
         </Link>
-        
-          <div className="pt-2">
-            <Button 
-              variant="ghost" 
-              onClick={handleLogout}
-              className={cn(
-                "w-full justify-start gap-4 px-3 py-6 rounded-xl text-red-500 hover:text-red-600 hover:bg-red-50 transition-all",
-                isCollapsed && "px-0 justify-center"
-              )}
-            >
-              <LogOut className="h-5 w-5 shrink-0" />
-              {!isCollapsed && <span className="font-medium">Logout</span>}
-            </Button>
-          </div>
+
+        <div className="pt-2">
+          <Button
+            variant="ghost"
+            onClick={handleLogout}
+            className={cn(
+              "w-full justify-start gap-4 px-3 py-6 rounded-xl text-red-500 hover:text-red-600 hover:bg-red-50 transition-all",
+              isCollapsed && "px-0 justify-center"
+            )}
+          >
+            <LogOut className="h-5 w-5 shrink-0" />
+            {!isCollapsed && <span className="font-medium">Logout</span>}
+          </Button>
+        </div>
 
       </div>
     </aside>

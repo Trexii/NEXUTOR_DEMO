@@ -43,3 +43,11 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# backend
+backend/.env
+backend/firebase-credentials.json
+backend/__pycache__/
+backend/venv/
+backend/.venv/
+*.pyc

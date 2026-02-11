@@ -3,11 +3,11 @@
 import { useState } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { 
-  HelpCircle, 
-  MessageSquare, 
-  Phone, 
-  PlayCircle, 
+import {
+  HelpCircle,
+  MessageSquare,
+  Phone,
+  PlayCircle,
   Search,
   ChevronRight,
   Sparkles,
@@ -22,17 +22,18 @@ export default function HelpPage() {
   if (showAIChat) {
     return (
       <div className="space-y-6">
-        <Button 
-          variant="ghost" 
+        <Button
+          variant="ghost"
           onClick={() => setShowAIChat(false)}
           className="hover:bg-blue-50 text-blue-600 rounded-xl font-bold"
         >
           <ChevronLeft className="h-4 w-4 mr-2" />
           Back to Help
         </Button>
-        <ChatInterface 
-          title="App Support AI" 
-          subtitle="How can I help you navigate Nexutor?" 
+        <ChatInterface
+          title="App Support AI"
+          subtitle="How can I help you navigate Nexutor?"
+          mode="general"
         />
       </div>
     )
@@ -45,15 +46,15 @@ export default function HelpPage() {
         <p className="text-slate-500">Search for help articles or talk to our AI support team.</p>
         <div className="relative max-w-lg mx-auto">
           <Search className="absolute left-4 top-3.5 h-5 w-5 text-slate-400" />
-          <Input 
-            placeholder="Search for articles, guides..." 
+          <Input
+            placeholder="Search for articles, guides..."
             className="pl-12 h-14 rounded-2xl border-slate-100 bg-white shadow-lg shadow-slate-100/50"
           />
         </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-8">
-        <Card 
+        <Card
           onClick={() => setShowAIChat(true)}
           className="border-slate-100 shadow-sm rounded-3xl bg-white hover:shadow-md hover:border-blue-200 transition-all cursor-pointer group p-4"
         >
@@ -107,19 +108,19 @@ export default function HelpPage() {
 
 function ChevronLeft({ className }: { className?: string }) {
   return (
-    <svg 
-      xmlns="http://www.w3.org/2000/svg" 
-      width="24" 
-      height="24" 
-      viewBox="0 0 24 24" 
-      fill="none" 
-      stroke="currentColor" 
-      strokeWidth="2" 
-      strokeLinecap="round" 
-      strokeLinejoin="round" 
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
       className={className}
     >
-      <path d="m15 18-6-6 6-6"/>
+      <path d="m15 18-6-6 6-6" />
     </svg>
   )
 }

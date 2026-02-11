@@ -4,6 +4,14 @@ const loaderPath = require.resolve('orchids-visual-edits/loader.js');
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+
+  // Performance optimizations
+
+  // Optimize compilation
+  experimental: {
+    optimizePackageImports: ['lucide-react', 'framer-motion'],
+  },
+
   images: {
     remotePatterns: [
       {
@@ -21,6 +29,8 @@ const nextConfig: NextConfig = {
     ignoreBuildErrors: true,
   },
 
+  // Enable for faster dev server (experimental)
+  // Uncomment to use Turbopack
   /*
   turbopack: {
     rules: {

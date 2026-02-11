@@ -1,0 +1,74 @@
+{
+  "session_overview": {
+    "main_topic": "Salary Negotiation",
+    "user_goal": "To get a raise for their Director role.",
+    "session_quality": "high"
+  },
+  "key_insights": {
+    "career_interests": [
+      "Leadership",
+      "Company Direction",
+      "Entrepreneurship (potential)",
+      "Startup (potential)"
+    ],
+    "skills_identified": [
+      "Leadership",
+      "Decision-making",
+      "Responsibility",
+      "Dedication (working without pay)"
+    ],
+    "skill_gaps": [
+      "Structuring personal compensation in non-traditional roles",
+      "Negotiating with founders/boards/investors (depending on clarification)",
+      "Understanding different compensation models (equity, deferred salary, etc.)"
+    ],
+    "experience_level": "advanced",
+    "personality_traits": [
+      "Direct",
+      "Determined",
+      "Vulnerable (expressed sadness about salary)",
+      "Engaged"
+    ]
+  },
+  "conversation_highlights": [
+    "User is seeking a raise for their role.",
+    "User's current role is 'Director of the company'.",
+    "User's current salary is '$0', presenting a unique negotiation scenario.",
+    "Assistant recognized the non-typical nature of the request (not a standard employee raise).",
+    "Assistant proposed potential scenarios for the $0 Director role (founder, early-stage employee, leading new venture).",
+    "Assistant asked clarifying questions to understand the user's specific definition of 'Director' and who the 'raise' would be sought from."
+  ],
+  "action_items": [
+    "User needs to clarify what 'Director of the company' means in their context (owner, key decision-maker without equity, etc.).",
+    "User needs to identify who they would be 'asking' for this raise from (themselves, a board, investors, partners).",
+    "User should prepare to discuss their contributions and value proposition in detail once their role is clarified."
+  ],
+  "recommended_next_modules": {
+    "high_priority": [
+      "Salary Negotiation",
+      "Understanding Equity and Compensation"
+    ],
+    "medium_priority": [
+      "Founding a Company",
+      "Stakeholder Management"
+    ],
+    "reason": "The user is actively engaged in Salary Negotiation, but their unique $0 salary as a Director requires a foundational understanding of different compensation structures (especially equity) and potentially strategies for founders or early-stage employees. Clarifying their exact role will dictate the most appropriate advanced negotiation tactics."
+  },
+  "coaching_notes": {
+    "strengths": [
+      "Holding a high-level position ('Director')",
+      "Clear communication of their objective (getting a raise)",
+      "Dedication to their work, implied by working without salary"
+    ],
+    "areas_for_growth": [
+      "Articulating the specific nature of their Director role and its associated financial structure.",
+      "Identifying and engaging the appropriate stakeholders for compensation discussions.",
+      "Developing a strategy for valuing their contribution when traditional salary benchmarks may not apply."
+    ],
+    "overall_assessment": "The user is in a highly unusual and challenging compensation situation as a Director working without pay. The conversation is effectively progressing to gather crucial clarifying information to tailor a personalized and effective salary negotiation strategy beyond typical employee scenarios. The user's directness and the assistant's insightful follow-up questions are positive signs for future progress."
+  },
+  "user_id": "user_001",
+  "module_id": "salary_negotiation",
+  "module_title": "Salary Negotiation",
+  "timestamp": "2026-01-21T14:42:52.521075"
+}

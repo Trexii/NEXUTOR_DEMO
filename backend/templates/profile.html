@@ -1,0 +1,345 @@
+{% extends "base_with_nav.html" %}
+
+{% block title %}Profile - Career Coach{% endblock %}
+
+{% block extra_css %}
+<style>
+    .profile-container {
+        padding: 30px;
+        max-width: 1000px;
+        margin: 0 auto;
+    }
+
+    .page-header {
+        margin-bottom: 30px;
+    }
+
+    .page-header h1 {
+        font-size: 2rem;
+        color: #333;
+        margin-bottom: 10px;
+    }
+
+    .profile-grid {
+        display: grid;
+        gap: 20px;
+    }
+
+    .profile-section {
+        background: white;
+        border-radius: 12px;
+        padding: 25px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+
+    .section-title {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: #333;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .btn-edit {
+        padding: 8px 16px;
+        background: #667eea;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 0.85rem;
+        transition: background 0.3s;
+    }
+
+    .btn-edit:hover {
+        background: #5568d3;
+    }
+
+    .profile-info {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 20px;
+    }
+
+    .info-item {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .info-label {
+        font-size: 0.85rem;
+        color: #999;
+        font-weight: 500;
+    }
+
+    .info-value {
+        font-size: 1rem;
+        color: #333;
+        font-weight: 500;
+    }
+
+    .skills-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .skill-tag {
+        padding: 8px 16px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 500;
+    }
+
+    .interests-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .interest-tag {
+        padding: 8px 16px;
+        background: #f0f0f0;
+        color: #333;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 500;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+    }
+
+    .stat-box {
+        text-align: center;
+        padding: 20px;
+        background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+        border-radius: 10px;
+    }
+
+    .stat-value {
+        font-size: 2rem;
+        font-weight: bold;
+        color: #667eea;
+        margin-bottom: 5px;
+    }
+
+    .stat-label {
+        font-size: 0.9rem;
+        color: #666;
+    }
+
+    .empty-message {
+        text-align: center;
+        color: #999;
+        padding: 30px;
+        font-size: 0.95rem;
+    }
+
+    @media (max-width: 768px) {
+        .profile-container {
+            padding: 20px;
+        }
+
+        .profile-info {
+            grid-template-columns: 1fr;
+        }
+
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="profile-container">
+    <div class="page-header">
+        <h1>👤 My Profile</h1>
+    </div>
+
+    <!-- Personal Information -->
+    <div class="profile-section">
+        <div class="section-header">
+            <h2 class="section-title">
+                <span>📋</span>
+                <span>Personal Information</span>
+            </h2>
+            <button class="btn-edit" onclick="editSection('personal')">Edit</button>
+        </div>
+        <div class="profile-info">
+            <div class="info-item">
+                <div class="info-label">Full Name</div>
+                <div class="info-value">{{ user_profile.name }}</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Email</div>
+                <div class="info-value">{{ user_profile.email }}</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Phone</div>
+                <div class="info-value">{{ user_profile.phone or 'Not provided' }}</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Date of Birth</div>
+                <div class="info-value">{{ user_profile.dateOfBirth or 'Not provided' }}</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Education -->
+    <div class="profile-section">
+        <div class="section-header">
+            <h2 class="section-title">
+                <span>🎓</span>
+                <span>Education</span>
+            </h2>
+            <button class="btn-edit" onclick="editSection('education')">Edit</button>
+        </div>
+        <div class="profile-info">
+            <div class="info-item">
+                <div class="info-label">Current Level</div>
+                <div class="info-value">{{ user_profile.education.currentLevel or 'Not provided' }}</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Field of Study</div>
+                <div class="info-value">{{ user_profile.education.fieldOfStudy or 'Not provided' }}</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Institution</div>
+                <div class="info-value">{{ user_profile.education.institution or 'Not provided' }}</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Graduation Year</div>
+                <div class="info-value">{{ user_profile.education.graduationYear or 'Not provided' }}</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Skills -->
+    <div class="profile-section">
+        <div class="section-header">
+            <h2 class="section-title">
+                <span>💡</span>
+                <span>Skills</span>
+            </h2>
+        </div>
+        {% if user_profile.careerProfile.skills %}
+        <div class="skills-list">
+            {% for skill in user_profile.careerProfile.skills %}
+            <div class="skill-tag">{{ skill }}</div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-message">
+            No skills identified yet. Complete career modules to build your skill profile!
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Career Interests -->
+    <div class="profile-section">
+        <div class="section-header">
+            <h2 class="section-title">
+                <span>🎯</span>
+                <span>Career Interests</span>
+            </h2>
+        </div>
+        {% if user_profile.careerProfile.interests %}
+        <div class="interests-list">
+            {% for interest in user_profile.careerProfile.interests %}
+            <div class="interest-tag">{{ interest }}</div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-message">
+            No career interests identified yet. Start exploring modules to discover your interests!
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Activity Statistics -->
+    <div class="profile-section">
+        <div class="section-header">
+            <h2 class="section-title">
+                <span>📊</span>
+                <span>Your Statistics</span>
+            </h2>
+        </div>
+        <div class="stats-grid">
+            <div class="stat-box">
+                <div class="stat-value">{{ user_profile.usageStats.totalSessions or 0 }}</div>
+                <div class="stat-label">Total Sessions</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-value">{{ user_profile.usageStats.modulesCompleted|length or 0 }}</div>
+                <div class="stat-label">Modules Completed</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-value">{{ user_profile.careerProfile.skills|length or 0 }}</div>
+                <div class="stat-label">Skills Identified</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-value">{{ user_profile.careerProfile.interests|length or 0 }}</div>
+                <div class="stat-label">Career Interests</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Account Settings -->
+    <div class="profile-section">
+        <div class="section-header">
+            <h2 class="section-title">
+                <span>⚙️</span>
+                <span>Account Settings</span>
+            </h2>
+        </div>
+        <div class="profile-info">
+            <div class="info-item">
+                <div class="info-label">Account Created</div>
+                <div class="info-value">
+                    {% if user_profile.createdAt %}
+                    {{ user_profile.createdAt.strftime('%d %b %Y') }}
+                    {% else %}
+                    N/A
+                    {% endif %}
+                </div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Last Login</div>
+                <div class="info-value">
+                    {% if user_profile.lastLogin %}
+                    {{ user_profile.lastLogin.strftime('%d %b %Y') }}
+                    {% else %}
+                    N/A
+                    {% endif %}
+                </div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Account Status</div>
+                <div class="info-value">Active</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function editSection(section) {
+        alert(`Edit ${section} feature coming soon!`);
+        // TODO: Implement edit functionality
+    }
+</script>
+{% endblock %}

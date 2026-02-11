@@ -20,60 +20,96 @@ import {
 import ChatInterface from '@/components/ChatInterface'
 import { cn } from '@/lib/utils'
 
-const modules = [
+import { Module } from '@/types/module'
+
+// Enhanced Mock Data
+const modules: Module[] = [
   {
-    id: 1,
-    title: "Getting Started",
-    description: "The fundamental module to assess your interests and current career standing.",
-    duration: "15-20 mins",
-    progress: 100,
-    locked: false,
-    category: "Assessment"
-  },
-  {
-    id: 2,
-    title: "Aptitude Mastery",
-    description: "Practice quantitative and qualitative reasoning with real-time AI feedback.",
-    duration: "45 mins",
-    progress: 45,
-    locked: false,
-    category: "Skills"
-  },
-  {
-    id: 3,
-    title: "Resume Builder AI",
-    description: "Learn how to structure your resume to beat ATS systems and impress recruiters.",
-    duration: "30 mins",
+    id: "career_exploration",
+    title: "Explore Career Paths",
+    description: "Discover careers matching your interests and skills with AI guidance.",
+    duration: "20-30 min",
+    estimatedTime: 30,
+    icon: "Rocket",
     progress: 0,
-    locked: false,
-    category: "Career"
+    status: 'not-started',
+    category: "Career Planning",
+    difficulty: 'Beginner',
+    xpReward: 50,
+    tags: ['Discovery', 'Planning']
   },
   {
-    id: 4,
-    title: "Mock Interview: Technical",
-    description: "Simulate a real-world technical interview with our specialized AI agent.",
-    duration: "60 mins",
+    id: "skills_assessment",
+    title: "Assess Your Skills",
+    description: "Identify your strengths and areas for development through interactive assessment.",
+    duration: "15-25 min",
+    estimatedTime: 25,
+    icon: "Brain",
     progress: 0,
-    locked: true,
-    category: "Interview"
+    status: 'not-started',
+    category: "Self Development",
+    difficulty: 'Beginner',
+    xpReward: 75,
+    tags: ['Skills', 'Growth']
   },
   {
-    id: 5,
-    title: "Soft Skills Deep Dive",
-    description: "Focus on communication, empathy, and leadership in professional settings.",
-    duration: "40 mins",
+    id: "resume_building",
+    title: "Build a Winning Resume",
+    description: "Create or improve your resume with expert AI guidance to beat ATS systems.",
+    duration: "20-40 min",
+    estimatedTime: 40,
+    icon: "FileText",
     progress: 0,
-    locked: true,
-    category: "Skills"
+    status: 'not-started',
+    category: "Job Application",
+    difficulty: 'Intermediate',
+    xpReward: 100,
+    tags: ['Resume', 'ATS']
   },
   {
-    id: 6,
-    title: "Entrepreneurship 101",
-    description: "Explore the basics of starting your own venture and finding product-market fit.",
-    duration: "50 mins",
+    id: "mock_interview",
+    title: "Practice Interview Answers",
+    description: "Simulate a real-world interview and get instant feedback on your answers.",
+    duration: "15-30 min",
+    estimatedTime: 30,
+    icon: "Mic",
     progress: 0,
-    locked: true,
-    category: "Business"
+    status: 'not-started',
+    isPremium: true,
+    category: "Interview Prep",
+    difficulty: 'Advanced',
+    xpReward: 150,
+    tags: ['Interview', 'Speaking']
+  },
+  {
+    id: "networking_skills",
+    title: "Master Networking",
+    description: "Learn effective networking strategies to grow your professional connections.",
+    duration: "15-25 min",
+    estimatedTime: 25,
+    icon: "Users",
+    progress: 0,
+    status: 'not-started',
+    isPremium: true,
+    category: "Professional Dev",
+    difficulty: 'Intermediate',
+    xpReward: 100,
+    tags: ['Networking', 'Social']
+  },
+  {
+    id: "salary_negotiation",
+    title: "Salary Negotiation",
+    description: "Learn to negotiate your worth confidently with simulated scenarios.",
+    duration: "20-30 min",
+    estimatedTime: 30,
+    icon: "Lightbulb",
+    progress: 0,
+    status: 'not-started',
+    isPremium: true,
+    category: "Professional Dev",
+    difficulty: 'Advanced',
+    xpReward: 200,
+    tags: ['Salary', 'Negotiation']
   }
 ]
 
@@ -95,6 +131,8 @@ export default function ModulesPage() {
         <ChatInterface
           title={selectedModule.title}
           subtitle={`Interactive Module • ${selectedModule.category}`}
+          mode="module"
+          moduleId={selectedModule.id}
         />
       </div>
     )
@@ -147,19 +185,24 @@ export default function ModulesPage() {
         {filteredModules.map((module) => (
           <Card key={module.id} className={cn(
             "border-slate-100 shadow-sm rounded-3xl overflow-hidden bg-white hover:shadow-md transition-all group flex flex-col",
-            module.locked && "opacity-75"
+            module.isPremium && "opacity-75"
           )}>
             <CardHeader className="pb-4">
               <div className="flex justify-between items-start mb-4">
                 <div className={cn(
                   "p-3 rounded-2xl group-hover:scale-110 transition-transform",
-                  module.locked ? "bg-slate-100 text-slate-400" : "bg-blue-50 text-blue-600"
+                  module.isPremium ? "bg-slate-100 text-slate-400" : "bg-blue-50 text-blue-600"
                 )}>
-                  {module.locked ? <Lock className="h-5 w-5" /> : <BookOpen className="h-5 w-5" />}
+                  {module.isPremium ? <Lock className="h-5 w-5" /> : <BookOpen className="h-5 w-5" />}
                 </div>
-                <Badge variant="secondary" className="bg-slate-50 text-slate-500 border-none font-bold text-[10px] uppercase tracking-wider rounded-lg">
-                  {module.category}
-                </Badge>
+                <div className="flex flex-col items-end gap-1">
+                  <Badge variant="secondary" className="bg-slate-50 text-slate-500 border-none font-bold text-[10px] uppercase tracking-wider rounded-lg">
+                    {module.category}
+                  </Badge>
+                  {module.difficulty && (
+                    <span className="text-[10px] text-slate-400 font-medium">{module.difficulty}</span>
+                  )}
+                </div>
               </div>
               <CardTitle className="text-xl font-bold text-slate-900 group-hover:text-blue-600 transition-colors">
                 {module.title}
@@ -175,12 +218,14 @@ export default function ModulesPage() {
                     <Clock className="h-3.5 w-3.5" />
                     {module.duration}
                   </div>
-                  <div className="flex items-center gap-1.5">
-                    <Sparkles className="h-3.5 w-3.5" />
-                    AI-Assisted
-                  </div>
+                  {module.xpReward && (
+                    <div className="flex items-center gap-1.5 text-amber-500">
+                      <Sparkles className="h-3.5 w-3.5" />
+                      {module.xpReward} XP
+                    </div>
+                  )}
                 </div>
-                {module.progress > 0 && (
+                {(module.progress || 0) > 0 && (
                   <div className="space-y-2">
                     <div className="flex justify-between text-[10px] font-bold text-slate-400 uppercase">
                       <span>Progress</span>
@@ -192,29 +237,29 @@ export default function ModulesPage() {
               </div>
             </CardContent>
             <CardFooter className="pt-2 pb-6 px-6">
-              {module.locked ? (
+              {module.isPremium ? (
                 <Button className="w-full rounded-2xl py-6 h-auto bg-slate-100 text-slate-400 font-bold border-none" disabled>
                   <Lock className="h-4 w-4 mr-2" />
-                  Basic Plan Required
+                  Premium
                 </Button>
               ) : (
                 <Button
                   onClick={() => setSelectedModule(module)}
                   className={cn(
                     "w-full rounded-2xl py-6 h-auto font-bold transition-all active:scale-[0.98]",
-                    module.progress === 100
+                    module.status === 'completed'
                       ? "bg-emerald-50 text-emerald-600 hover:bg-emerald-100"
                       : "bg-blue-600 hover:bg-blue-700 text-white shadow-lg shadow-blue-100"
                   )}
                 >
-                  {module.progress === 100 ? (
+                  {module.status === 'completed' ? (
                     <><CheckCircle2 className="h-4 w-4 mr-2" /> Review Module</>
-                  ) : module.progress > 0 ? (
+                  ) : module.status === 'in-progress' ? (
                     "Resume Learning"
                   ) : (
                     "Start Module"
                   )}
-                  {module.progress < 100 && <ArrowRight className="h-4 w-4 ml-2" />}
+                  {module.status !== 'completed' && <ArrowRight className="h-4 w-4 ml-2" />}
                 </Button>
               )}
             </CardFooter>

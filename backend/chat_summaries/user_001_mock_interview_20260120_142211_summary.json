@@ -1,0 +1,56 @@
+{
+  "session_overview": {
+    "main_topic": "Interview preparation - Technical questions for Web Design / UX",
+    "user_goal": "To practice technical interview questions specifically for the Web Design / UX field.",
+    "session_quality": "high"
+  },
+  "key_insights": {
+    "career_interests": [
+      "Web Design",
+      "UX (User Experience)"
+    ],
+    "skills_identified": [],
+    "skill_gaps": [],
+    "experience_level": "beginner",
+    "personality_traits": [
+      "Direct",
+      "Responsive",
+      "Focused"
+    ]
+  },
+  "conversation_highlights": [
+    "User confirmed interest in practicing 'Technical questions'.",
+    "Initial clarification was needed to pinpoint the 'specific technical field' from the user.",
+    "User specified 'Web Design / UX' as their technical field.",
+    "Assistant posed the first technical question: 'Can you explain the difference between UX (User Experience) and UI (User Interface)?'"
+  ],
+  "action_items": [
+    "User to answer the question about the difference between UX and UI.",
+    "Continue practicing technical questions related to Web Design / UX."
+  ],
+  "recommended_next_modules": {
+    "high_priority": [
+      "Technical Interview Prep - Web Design/UX",
+      "Behavioral Interview Prep"
+    ],
+    "medium_priority": [
+      "Portfolio Review for Designers",
+      "Resume & Cover Letter Workshop"
+    ],
+    "reason": "The user is preparing for technical interviews in Web Design/UX, making targeted technical practice and portfolio review crucial. Behavioral questions are also common in technical roles."
+  },
+  "coaching_notes": {
+    "strengths": [
+      "User clearly communicated their area of focus (technical questions, Web Design/UX) after clarification.",
+      "User is engaged and responsive to prompts."
+    ],
+    "areas_for_growth": [
+      "Initial specificity in communication (e.g., providing the specific technical field upfront)."
+    ],
+    "overall_assessment": "A good start to an interview practice session. The user has successfully narrowed down their focus, allowing for tailored technical questions to begin."
+  },
+  "user_id": "user_001",
+  "module_id": "mock_interview",
+  "module_title": "Practice Interview Answers",
+  "timestamp": "2026-01-20T14:22:11.958662"
+}
