@@ -101,6 +101,44 @@ class SummaryService:
             print(f"❌ Error extracting profile updates: {e}")
         
         return profile_updates
+
+    def generate_onboarding_summary(self, profile_data: Dict[str, Any]) -> str:
+        """
+        Generate a professional profile summary from onboarding data
+        """
+        try:
+            context_prompt = profile_data.get('aiContextPrompt', '')
+            if not context_prompt:
+                return "Profile summary not available."
+
+            prompt = f"""
+Analyze the following student profile context and generate a concise, professional, and inspiring "Intelligence Summary" (approx 2-3 sentences).
+This summary will be displayed on their dashboard.
+
+PROFILE CONTEXT:
+{context_prompt}
+
+OUTPUT GUIDELINES:
+- Start with a strong persona definition (e.g., "A driven Computer Science enthusiast...", "An aspiring Medical professional...").
+- Highlight their key strengths and main aspiration.
+- End with a motivating outlook on their potential path.
+- Write in the third person.
+- Do NOT use specific names, just describe the profile.
+
+EXAMPLE OUTPUT:
+"A highly motivated engineering student with a strong foundation in mathematics and a passion for robotics. They demonstrate clear aptitude for problem-solving and are well-positioned to excel in advanced mechanical systems design."
+"""
+            # Using client.models.generate_content
+            response = self.client.models.generate_content(
+                model=self.model_name,
+                contents=prompt
+            )
+            
+            return response.text.strip()
+            
+        except Exception as e:
+            print(f"❌ Error generating onboarding summary: {e}")
+            return "Profile analysis pending."
     
     def _format_summary_prompt(self, conversation_text: str, context_title: str) -> str:
         """

@@ -53,8 +53,15 @@ export default function DashboardPage() {
             <span className="text-sm font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-lg border border-blue-100">
               @{profile?.username || 'user'}
             </span>
-            <p className="text-slate-500 text-sm">
-              | {profile?.aspiration ? `Aspiring ${profile.aspiration}` : "Let's shape your journey."}
+            <p className="text-slate-500 text-sm italic">
+              {/* Use Intelligence Summary if available, else standard fallback */}
+              "{profile?.intelligenceSummary ? (
+                profile.intelligenceSummary.length > 80
+                  ? profile.intelligenceSummary.substring(0, 80) + '...'
+                  : profile.intelligenceSummary
+              ) : (
+                profile?.aspiration ? `Aspiring ${profile.aspiration}` : "Let's shape your journey."
+              )}"
             </p>
           </div>
         </div>

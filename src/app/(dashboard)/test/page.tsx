@@ -9,9 +9,11 @@ import { useRouter } from 'next/navigation'
 import { auth } from '@/lib/firebase'
 import { apiClient } from '@/lib/api'
 import { toast } from 'sonner'
+import { useProfile } from '@/contexts/ProfileContext'
 
 export default function PsychometricTestPage() {
     const router = useRouter()
+    const { refreshProfile } = useProfile()
     const [started, setStarted] = useState(false)
     const [currentQuestion, setCurrentQuestion] = useState(0)
     const [answers, setAnswers] = useState<Record<number, string>>({})
@@ -89,6 +91,10 @@ export default function PsychometricTestPage() {
             })
 
             toast.success("Assessment Complete!")
+
+            // Force refresh profile to pick up any side-effects or just to be safe
+            await refreshProfile()
+
             // Wait for effect
             await new Promise(r => setTimeout(r, 1500))
             router.push('/dashboard')

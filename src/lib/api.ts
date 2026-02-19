@@ -53,12 +53,21 @@ class APIClient {
 
             if (!response.ok) {
                 const error = await response.json().catch(() => ({ error: 'Request failed' }))
+
+                // Don't log 404 for profile check (expected for new users)
+                if (response.status === 404 && endpoint === '/api/profile') {
+                    throw new Error('Profile not found')
+                }
+
                 throw new Error(error.error || `HTTP ${response.status}`)
             }
 
             return await response.json()
-        } catch (error) {
-            console.error(`API request failed: ${endpoint}`, error)
+        } catch (error: any) {
+            // Suppress logging for expected profile 404s
+            if (error.message !== 'Profile not found') {
+                console.error(`API request failed: ${endpoint}`, error)
+            }
             throw error
         }
     }

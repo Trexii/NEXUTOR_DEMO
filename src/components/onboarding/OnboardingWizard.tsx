@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { OnboardingData, initialOnboardingData } from '@/types/onboarding'
 import { UserProfile } from '@/types/user'
+import { useProfile } from '@/contexts/ProfileContext'
 // Steps
 import Step1Identity from './steps/Step1Identity'
 import Step2Academic from './steps/Step2Academic'
@@ -78,22 +79,24 @@ export default function OnboardingWizard() {
             .join('; ')
 
         return `
-SYSTEM CONTEXT FOR AI MENTOR:
-User: ${d.firstName} ${d.lastName} (@${d.username})
-Role: ${d.role} Student
-Academic Profile: ${academicInfo}
-Interests: ${interests}
-Top Skills: ${skillsHigh}
-Exposure/Experience: ${d.exposure.join(', ')}
-Aspiration: "${d.aspiration}"
-
-INSTRUCTIONS:
-Act as a personalized career mentor and academic guide for ${d.firstName}. 
-Align all advice with their goal to be "${d.aspiration}".
-Use their interests in ${Object.keys(d.interests).join(', ')} to make learning analogies.
-Current academic focus should be on improving ${d.role === 'school' ? d.schoolSubjects?.leastFavorite.join(', ') : d.collegeSubjects?.weak.join(', ')}.
-        `.trim()
+    SYSTEM CONTEXT FOR AI MENTOR:
+    User: ${d.firstName} ${d.lastName} (@${d.username})
+    Role: ${d.role} Student
+    Academic Profile: ${academicInfo}
+    Interests: ${interests}
+    Top Skills: ${skillsHigh}
+    Exposure/Experience: ${d.exposure.join(', ')}
+    Aspiration: "${d.aspiration}"
+    
+    INSTRUCTIONS:
+    Act as a personalized career mentor and academic guide for ${d.firstName}. 
+    Align all advice with their goal to be "${d.aspiration}".
+    Use their interests in ${Object.keys(d.interests).join(', ')} to make learning analogies.
+    Current academic focus should be on improving ${d.role === 'school' ? d.schoolSubjects?.leastFavorite.join(', ') : d.collegeSubjects?.weak.join(', ')}.
+    `.trim()
     }
+
+    const { updateProfile } = useProfile()
 
     const handleSubmit = async () => {
         if (!auth.currentUser) return
@@ -138,6 +141,7 @@ Current academic focus should be on improving ${d.role === 'school' ? d.schoolSu
                 cognitiveBand: 'Developing', // Default start
 
                 metadata: {
+                    createdAt: new Date().toISOString(),
                     updatedAt: new Date().toISOString(),
                     lastLogin: new Date().toISOString()
                 }
@@ -146,8 +150,8 @@ Current academic focus should be on improving ${d.role === 'school' ? d.schoolSu
             // Remove any undefined keys from the top level object if necessary, 
             // though most optional fields are handled above.
 
-            // Send to Backend API
-            await apiClient.syncProfile(profileUpdate)
+            // Send to Backend API via Context to update local state immediately
+            await updateProfile(profileUpdate)
 
             // Add a small delay for "Processing" feel
             await new Promise(r => setTimeout(r, 2000))

@@ -1,6 +1,6 @@
 from flask import Flask, request, jsonify
 from flask_cors import CORS
-import google.generativeai as genai_old # Keep for compatibility if needed, but per instruction replacing.
+# import google.generativeai as genai_old # REMOVED: Incompatible with Python 3.14 and not used.
 from google import genai
 from datetime import datetime
 from functools import wraps
@@ -564,13 +564,21 @@ def sync_profile():
         if not profile_data:
             return jsonify({'error': 'No profile data provided'}), 400
         
+        # If this is onboarding completion, generate AI summary
+        if profile_data.get('onboardingCompleted') and profile_data.get('aiContextPrompt'):
+            print("🧠 Generating AI Intelligence Summary for new profile...")
+            ai_summary = summary_service.generate_onboarding_summary(profile_data)
+            profile_data['intelligenceSummary'] = ai_summary
+            print(f"✅ Generated Summary: {ai_summary[:50]}...")
+        
         # Update or create profile
         success = firebase_manager.update_user_profile(user_id, profile_data)
         
         if success:
             return jsonify({
                 'success': True,
-                'message': 'Profile synced successfully'
+                'message': 'Profile synced successfully',
+                'profile': profile_data # Return updated profile
             })
         else:
             return jsonify({'error': 'Failed to sync profile'}), 500

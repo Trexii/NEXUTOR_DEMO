@@ -40,6 +40,23 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
         return () => unsubscribe()
     }, [])
 
+    // Force Onboarding Redirect
+    const pathname = typeof window !== 'undefined' ? window.location.pathname : ''
+    // Using simple window.location check to avoid circular deps with useRouter if needed, 
+    // but better to use pathname if we are inside Next.js context context.
+    // Actually, let's use nothing here to avoid hydration issues, 
+    // but we can add a simple check in the effect below or a separate effect.
+
+    useEffect(() => {
+        if (!isLoading && user && !profile) {
+            // Check if already on onboarding
+            if (!window.location.pathname.includes('/getting-started')) {
+                console.log('User has no profile, redirecting to onboarding...')
+                window.location.href = '/getting-started'
+            }
+        }
+    }, [user, profile, isLoading])
+
     const fetchProfile = async () => {
         try {
             setError(null)
@@ -51,9 +68,16 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
             } else {
                 setError('Failed to load profile')
             }
-        } catch (err) {
-            console.error('Error fetching profile:', err)
-            setError('Failed to fetch profile')
+        } catch (err: any) {
+            // Handle 404 (Profile not found) for new users
+            if (err.message === 'Profile not found' || err.message?.includes('404')) {
+                console.log('New user detected (no profile found), triggering onboarding state.')
+                setProfile(null)
+                setError(null)
+            } else {
+                console.error('Error fetching profile:', err)
+                setError(err.message || 'Failed to fetch profile')
+            }
         } finally {
             setIsLoading(false)
         }
@@ -79,8 +103,17 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
         }
     }
 
+    const contextValue = React.useMemo(() => ({
+        user,
+        profile,
+        isLoading,
+        error,
+        refreshProfile,
+        updateProfile
+    }), [user, profile, isLoading, error])
+
     return (
-        <ProfileContext.Provider value={{ user, profile, isLoading, error, refreshProfile, updateProfile }}>
+        <ProfileContext.Provider value={contextValue}>
             {children}
         </ProfileContext.Provider>
     )
