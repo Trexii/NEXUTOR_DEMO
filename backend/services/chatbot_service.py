@@ -105,17 +105,28 @@ class ChatbotService:
         messages = session_data.get('messages', []) if session_data else []
         
         summary = None
+        new_intel_summary = None
         
         if len(messages) > 1:
             # Generate AI summary
             summary = self.summary_service.generate_summary(messages, context_title)
             
+            # Get current profile to update intel summary
+            user_profile = self.firebase.get_user_profile(user_id)
+            current_intel_summary = user_profile.get('intelligenceSummary')
+            if current_intel_summary and summary.get('key_insights'):
+                new_intel_summary = self.summary_service.generate_updated_intelligence_summary(
+                    current_intel_summary, 
+                    summary.get('key_insights')
+                )
+            
             # Complete session with summary in Firebase
-            self.firebase.complete_chat_session(user_id, session_id, summary)
+            self.firebase.complete_chat_session(user_id, session_id, summary, new_intel_summary=new_intel_summary)
             
             # Update module progress if applicable
             if module_id:
-                self.firebase.update_module_progress(user_id, module_id, context_title)
+                module_assessment = summary.get('module_assessment')
+                self.firebase.update_module_progress(user_id, module_id, context_title, module_assessment)
         
         return summary or self.summary_service._get_default_summary()
     

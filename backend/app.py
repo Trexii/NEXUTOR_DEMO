@@ -531,8 +531,27 @@ def complete_scholarship_chat():
         return jsonify({'error': str(e)}), 500
 
 # ============================================
-# API ROUTES - PROFILE MANAGEMENT
+# API ROUTES - PROFILE MANAGEMENT & DASHBOARD
 # ============================================
+
+@app.route('/api/dashboard', methods=['GET'])
+@verify_token
+def get_dashboard():
+    """Get full analytical dashboard data including profile, history, and progress"""
+    try:
+        user_id = request.user_id
+        dashboard_data = firebase_manager.get_user_dashboard_data(user_id)
+        
+        if not dashboard_data:
+            return jsonify({'error': 'Dashboard data not found'}), 404
+            
+        return jsonify({
+            'success': True,
+            'dashboard': dashboard_data
+        })
+    except Exception as e:
+        print(f"❌ Error getting dashboard: {e}")
+        return jsonify({'error': str(e)}), 500
 
 @app.route('/api/profile', methods=['GET'])
 @verify_token

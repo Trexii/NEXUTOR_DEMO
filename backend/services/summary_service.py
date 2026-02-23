@@ -140,6 +140,30 @@ EXAMPLE OUTPUT:
             print(f"❌ Error generating onboarding summary: {e}")
             return "Profile analysis pending."
     
+    def generate_updated_intelligence_summary(self, current_summary: str, session_insights: Dict[str, Any]) -> str:
+        """
+        Update the user's intelligence summary based on new session insights.
+        """
+        try:
+            prompt = f"""
+The user has a current profile summary:
+"{current_summary}"
+
+They just completed a career/learning session with the following insights:
+{json.dumps(session_insights, indent=2)}
+
+Please write an updated, concise, professional, and inspiring "Intelligence Summary" (approx 2-3 sentences) that incorporates these new insights while maintaining the overall persona. Highlight their key strengths, main aspiration, and any new skills or interests discovered.
+Write in the third person. Do NOT use specific names.
+"""
+            response = self.client.models.generate_content(
+                model=self.model_name,
+                contents=prompt
+            )
+            return response.text.strip()
+        except Exception as e:
+            print(f"❌ Error generating updated intelligence summary: {e}")
+            return current_summary
+
     def _format_summary_prompt(self, conversation_text: str, context_title: str) -> str:
         """
         Create prompt for summary generation
@@ -159,10 +183,28 @@ Generate this exact JSON structure:
     }},
     "key_insights": {{
         "career_interests": ["list of careers mentioned"],
-        "skills_identified": ["skills user has"],
+        "recommended_career_paths": [
+            {{
+                "title": "Software Engineer",
+                "reasoning": "Matches their strong analytical skills and interest in coding",
+                "match_score": 90
+            }}
+        ],
+        "skills_identified": [
+            {{"name": "Skill Name", "proficiency": 3}} 
+        ],
+        "ambitions": {{
+            "short_term": ["Immediate goals"],
+            "long_term": ["Future aspirations"]
+        }},
+        "core_traits": ["Analytical", "Creative", "Detail-oriented"],
         "skill_gaps": ["areas to improve"],
         "experience_level": "beginner/intermediate/advanced",
-        "personality_traits": ["observed traits"]
+        "personality_traits": ["observed traits (legacy)"]
+    }},
+    "module_assessment": {{
+        "score_out_of_10": 8,
+        "reasoning": "Assessment of user performance (0 if not a learning module)"
     }},
     "conversation_highlights": [
         "Important point 1",
@@ -200,10 +242,20 @@ Respond with ONLY valid JSON.
             },
             "key_insights": {
                 "career_interests": [],
+                "recommended_career_paths": [],
                 "skills_identified": [],
+                "ambitions": {
+                    "short_term": [],
+                    "long_term": []
+                },
+                "core_traits": [],
                 "skill_gaps": [],
                 "experience_level": "beginner",
                 "personality_traits": []
+            },
+            "module_assessment": {
+                "score_out_of_10": 0,
+                "reasoning": "Not a module or no assessment available"
             },
             "conversation_highlights": ["Session completed"],
             "action_items": ["Continue learning"],

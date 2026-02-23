@@ -234,7 +234,7 @@ class FirebaseManager:
         except Exception as e:
             print(f"❌ Error saving message: {e}")
     
-    def complete_chat_session(self, user_id, session_id, summary):
+    def complete_chat_session(self, user_id, session_id, summary, new_intel_summary=None):
         """
         Complete chat session and save AI-generated summary
         
@@ -242,6 +242,7 @@ class FirebaseManager:
             user_id: User ID
             session_id: Session ID
             summary: Complete AI-generated summary (your exact JSON structure)
+            new_intel_summary: Optional updated user intelligence summary
         """
         try:
             session_ref = self.db.collection('users').document(user_id)\
@@ -257,7 +258,7 @@ class FirebaseManager:
             print(f"✅ Session completed with summary: {session_id}")
             
             # Update user profile based on summary
-            self._update_profile_from_summary(user_id, summary, session_id)
+            self._update_profile_from_summary(user_id, summary, session_id, new_intel_summary)
             
             return True
             
@@ -265,7 +266,7 @@ class FirebaseManager:
             print(f"❌ Error completing session: {e}")
             return False
     
-    def _update_profile_from_summary(self, user_id, summary, session_id):
+    def _update_profile_from_summary(self, user_id, summary, session_id, new_intel_summary=None):
         """
         Extract data from summary and update user profile
         Automatically builds comprehensive profile over time
@@ -279,32 +280,81 @@ class FirebaseManager:
             coaching_notes = summary.get('coaching_notes', {})
             session_overview = summary.get('session_overview', {})
             
-            # Update career profile
-            current_skills = set(user_data.get('careerProfile', {}).get('skills', []))
-            new_skills = set(key_insights.get('skills_identified', []))
-            all_skills = list(current_skills | new_skills)
+            # Update skills (root level, map of string to frequency)
+            existing_skills = user_data.get('skills') or {}
+            new_skills_list = key_insights.get('skills_identified', [])
             
-            current_interests = set(user_data.get('careerProfile', {}).get('interests', []))
-            new_interests = set(key_insights.get('career_interests', []))
-            all_interests = list(current_interests | new_interests)
+            for skill_item in new_skills_list:
+                if isinstance(skill_item, dict):
+                    skill_name = skill_item.get('name')
+                    if skill_name:
+                        # Increment the frequency counter for this skill
+                        existing_skills[skill_name] = existing_skills.get(skill_name, 0) + 1
+                elif isinstance(skill_item, str):
+                    existing_skills[skill_item] = existing_skills.get(skill_item, 0) + 1
+            
+            # Update interests (root level, map of string to list string)
+            existing_interests = user_data.get('interests') or {}
+            new_interests_list = key_insights.get('career_interests', [])
+            
+            if new_interests_list:
+                cat = "Discovered Interests"
+                if cat not in existing_interests:
+                    existing_interests[cat] = []
+                for interest in new_interests_list:
+                    if interest not in existing_interests[cat]:
+                        existing_interests[cat].append(interest)
             
             # Update personality
-            current_traits = set(user_data.get('personality', {}).get('traits', []))
+            personality_dict = user_data.get('personality') or {}
+            current_traits = set(personality_dict.get('traits') or [])
             new_traits = set(key_insights.get('personality_traits', []))
             all_traits = list(current_traits | new_traits)
             
+            current_core_traits = set(personality_dict.get('coreTraits') or [])
+            new_core_traits = set(key_insights.get('core_traits', []))
+            all_core_traits = list(current_core_traits | new_core_traits)
+
+            # Update ambitions
+            existing_ambitions = user_data.get('ambitions') or {'shortTerm': [], 'longTerm': []}
+            new_ambitions = key_insights.get('ambitions', {})
+            
+            st_ambitions = set(existing_ambitions.get('shortTerm') or [])
+            lt_ambitions = set(existing_ambitions.get('longTerm') or [])
+            st_ambitions.update(new_ambitions.get('short_term', []))
+            lt_ambitions.update(new_ambitions.get('long_term', []))
+            
+            existing_ambitions['shortTerm'] = list(st_ambitions)
+            existing_ambitions['longTerm'] = list(lt_ambitions)
+
+            # Update career paths
+            existing_paths = user_data.get('careerPaths', [])
+            new_paths = key_insights.get('recommended_career_paths', [])
+            
+            # Simple merge: prepend new paths and keep top 5 unique by title
+            merged_paths_dict = {p.get('title'): p for p in existing_paths}
+            for p in new_paths:
+                if p.get('title'):
+                    merged_paths_dict[p.get('title')] = p
+            all_paths = list(merged_paths_dict.values())[:5]
+
             # Prepare updates
             updates = {
-                'careerProfile.skills': all_skills,
-                'careerProfile.interests': all_interests,
-                'careerProfile.experienceLevel': key_insights.get('experience_level', 'beginner'),
+                'skills': existing_skills,
+                'interests': existing_interests,
+                'ambitions': existing_ambitions,
+                'careerPaths': all_paths,
                 'personality.traits': all_traits,
+                'personality.coreTraits': all_core_traits,
                 'personality.strengths': coaching_notes.get('strengths', []),
                 'personality.areasForGrowth': coaching_notes.get('areas_for_growth', []),
                 'usageStats.totalSessions': firestore.Increment(1),
                 'usageStats.lastActive': datetime.now()
             }
             
+            if new_intel_summary:
+                updates['intelligenceSummary'] = new_intel_summary
+                
             user_ref.update(updates)
             print(f"✅ User profile updated from session insights")
             
@@ -345,7 +395,7 @@ class FirebaseManager:
     # PROGRESS TRACKING
     # ============================================
     
-    def update_module_progress(self, user_id, module_id, module_title):
+    def update_module_progress(self, user_id, module_id, module_title, module_assessment=None):
         """Update progress for specific module"""
         try:
             progress_ref = self.db.collection('users').document(user_id)\
@@ -355,14 +405,17 @@ class FirebaseManager:
             
             if progress_doc.exists:
                 # Increment existing progress
-                progress_ref.update({
+                update_data = {
                     'sessionsCompleted': firestore.Increment(1),
                     'lastSessionDate': datetime.now(),
                     'status': 'completed'
-                })
+                }
+                if module_assessment:
+                    update_data['latestAssessment'] = module_assessment
+                progress_ref.update(update_data)
             else:
                 # Create new progress entry
-                progress_ref.set({
+                new_prog = {
                     'moduleId': module_id,
                     'moduleTitle': module_title,
                     'sessionsCompleted': 1,
@@ -370,7 +423,10 @@ class FirebaseManager:
                     'firstSessionDate': datetime.now(),
                     'lastSessionDate': datetime.now(),
                     'status': 'completed'
-                })
+                }
+                if module_assessment:
+                    new_prog['latestAssessment'] = module_assessment
+                progress_ref.set(new_prog)
             
             # Add to user's completed modules
             user_ref = self.db.collection('users').document(user_id)
@@ -409,6 +465,23 @@ class FirebaseManager:
             recent_sessions = self.get_chat_history(user_id, 5)
             progress = self.get_user_progress(user_id)
             
+            # Get total available modules
+            modules_ref = self.db.collection('modules')
+            total_modules = 0
+            try:
+                # Count aggregation
+                count_query = modules_ref.count()
+                total_modules = count_query.get()[0][0].value
+            except Exception as e:
+                # Fallback if count aggregation fails
+                print(f"Warning: Count query failed, falling back to len: {e}")
+                docs = modules_ref.get()
+                total_modules = len(docs)
+                
+            # Calculate total interests
+            interests_dict = user_profile.get('interests', {})
+            total_interests = sum(len(items) for items in interests_dict.values()) if isinstance(interests_dict, dict) else 0
+
             return {
                 'profile': user_profile,
                 'recentSessions': recent_sessions,
@@ -416,8 +489,9 @@ class FirebaseManager:
                 'stats': {
                     'totalSessions': user_profile.get('usageStats', {}).get('totalSessions', 0),
                     'modulesCompleted': len(user_profile.get('usageStats', {}).get('modulesCompleted', [])),
-                    'skillsIdentified': len(user_profile.get('careerProfile', {}).get('skills', [])),
-                    'careerInterests': len(user_profile.get('careerProfile', {}).get('interests', []))
+                    'totalModules': total_modules,
+                    'skillsIdentified': len(user_profile.get('skills', {}).keys()) if isinstance(user_profile.get('skills'), dict) else 0,
+                    'careerInterests': total_interests
                 }
             }
             

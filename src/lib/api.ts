@@ -177,8 +177,12 @@ class APIClient {
     }
 
     // ============================================
-    // PROFILE
+    // PROFILE & DASHBOARD
     // ============================================
+
+    async getDashboardData() {
+        return this.request<{ success: boolean; dashboard: any }>('/api/dashboard')
+    }
 
     async getProfile() {
         return this.request<{ success: boolean; profile: any }>('/api/profile')

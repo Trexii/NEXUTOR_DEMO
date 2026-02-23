@@ -45,6 +45,25 @@ export interface UserProfile {
   interests?: Record<string, string[]>
   // Skill -> Rating (1-5)
   skills?: Record<string, number>
+
+  ambitions?: {
+    shortTerm?: string[]
+    longTerm?: string[]
+  }
+
+  personality?: {
+    traits?: string[]
+    coreTraits?: string[]
+    strengths?: string[]
+    areasForGrowth?: string[]
+  }
+
+  careerPaths?: {
+    title: string
+    reasoning?: string
+    match_score?: number
+  }[]
+
   // List of clubs, internships, etc.
   exposure?: string[]
   // Free text aspiration
